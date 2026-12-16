@@ -306,3 +306,18 @@ Redis 未命中 → 获取重建锁 → 双重检查 → 负载保护 + DB 查�
 当用户选择“到券提醒”后，系统会通知用户已订阅到券提醒。
 
 <img src="https://multimedia-javaup.cn/hmdp-plus/%E6%88%AA%E5%9B%BE/5.png" alt="表关系" width="35%" />
+---
+
+## 本仓库说明
+
+本仓库为「黑马点评 Plus」的个人实践版本，在此基础上完成了本地环境搭建与前端缺陷修复：
+
+- 本地容器编排：`docker-compose.yml` 起 MySQL(3307) / Redis(6380) / Kafka(9092)，初始化 SQL 在 `docker-init/`
+- 后端 SpringBoot 3.5.4 + JDK 17，端口 8085；前端 Vite + Vue3，端口 5173
+- 新增关注列表、粉丝列表接口（`GET /follow/{id}`、`GET /follow/fans/{id}`）
+- 关注推送改为收件箱游标分页（`/blog/of/follow` + `lastId/offset`）
+- 修复店铺 GEO 数据初始化、店铺列表距离展示与评分星级
+- 修复头像与笔记封面路径、上传目录指向前端静态资源
+- 修复个人主页标签栏布局顺序、发布笔记页返回与上传图标
+
+启动步骤见 `启动说明.md`。
