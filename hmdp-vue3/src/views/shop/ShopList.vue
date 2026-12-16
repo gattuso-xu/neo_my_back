@@ -52,18 +52,18 @@
           <div class="shop-title shop-item">{{ s.name }}</div>
           <div class="shop-rate shop-item">
             <el-rate
-              v-model="s.score"
+              :model-value="s.score / 10"
               disabled
               :max="5"
-              :value="s.score / 10"
+              allow-half
               text-color="#F63"
               show-score
             />
             <span>{{ s.comments }}条</span>
           </div>
           <div class="shop-area shop-item">
-            <span>{{ s.area }}</span>
-            <span v-if="s.distance">
+            <span class="shop-area-name">{{ s.area }}</span>
+            <span v-if="s.distance" class="shop-distance">
               {{
                 s.distance < 1000
                   ? s.distance.toFixed(1) + 'm'
@@ -122,7 +122,17 @@ const queryShops = async () => {
   try {
     const { data } = await getShopList(params.value)
     if (!data) return
-    data.forEach((s) => (s.images = s.images.split(',')[0]))
+    data.forEach((s) => {
+      // 兼容 images 为空的情况，避免渲染时抛错导致整页空白
+      s.images = s.images ? s.images.split(',')[0] : ''
+      // 后端统一把数值序列化成字符串，这里转回数字，否则 distance.toFixed 会报错
+      s.score = Number(s.score)
+      s.avgPrice = Number(s.avgPrice)
+      s.distance =
+        s.distance === null || s.distance === undefined || s.distance === ''
+          ? null
+          : Number(s.distance)
+    })
     shops.value = shops.value.concat(data)
   } catch (error) {
     console.error(error)
@@ -134,7 +144,7 @@ const queryShops = async () => {
 const handleCommand = (type) => {
   console.log('handleCommand', type)
   router.push({
-    path: '/shoplist',
+    path: '/shopList',
     query: {
       type: type.id,
       name: type.name
@@ -145,6 +155,10 @@ const handleCommand = (type) => {
 // 排序和查询
 const sortAndQuery = (sortBy) => {
   params.value.sortBy = sortBy
+  // 切换排序时从第一页重新查，避免旧列表和分页叠加
+  shops.value = []
+  params.value.current = 1
+  isReachBottom.value = false
   queryShops()
 }
 
@@ -289,6 +303,21 @@ onMounted(() => {
 .shop-area {
   color: #666;
   font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.shop-area-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-distance {
+  color: #999;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .shop-avg {

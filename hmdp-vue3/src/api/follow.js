@@ -48,6 +48,18 @@ export const isFollowed = (id) => {
   })
 }
 
+// 获取关注推送的笔记（滚动分页）
+export const getFollowBlogs = (lastId, offset) => {
+  return request({
+    url: '/blog/of/follow',
+    method: 'get',
+    params: {
+      lastId,
+      offset
+    }
+  })
+}
+
 // 获取用户笔记列表
 export const getBlogsOfUser = (id, current) => {
   return request({

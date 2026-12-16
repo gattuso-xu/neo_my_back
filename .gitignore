@@ -48,3 +48,7 @@ CLAUDE.md
 AGENTS.md
 
 document
+### Local run artifacts
+run.log
+run.err
+*.err

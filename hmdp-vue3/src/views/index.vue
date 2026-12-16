@@ -13,6 +13,7 @@ const isReachBottom = ref(false)
 const types = ref([])
 const blogs = ref([])
 const current = ref(1)
+const noMore = ref(false)
 
 // 获取首页商品列表数据
 const queryTypes = async () => {
@@ -27,20 +28,28 @@ const queryTypes = async () => {
   }
 }
 queryTypes()
-// 获取首页博客数据
+// 获取首页博客数据（普通页码分页：/blog/hot?current=N）
 const queryHotBlogsScroll = async () => {
+  if (noMore.value) {
+    isReachBottom.value = true
+    return
+  }
   try {
-    console.log('获取首页博客数据')
-    const { data } = await indexQueryHotBlogsScroll()
-    console.log('获取首页博客数据:', data)
-    data.forEach((b) => {
-      if (b && b.images) {
-        b.img = b.images.split(',')[0]
-      } else {
-        b.img = ''
-      }
+    const { data } = await indexQueryHotBlogsScroll(current.value)
+    const list = Array.isArray(data) ? data : []
+    list.forEach((b) => {
+      b.img = b && b.images ? b.images.split(',')[0] : ''
     })
-    blogs.value = blogs.value.concat(data)
+    // 按 id 去重，避免翻页时重复插入同一张卡片
+    const existIds = new Set(blogs.value.map((b) => String(b.id)))
+    const fresh = list.filter((b) => !existIds.has(String(b.id)))
+    blogs.value = blogs.value.concat(fresh)
+    if (list.length === 0 || fresh.length === 0) {
+      noMore.value = true
+      isReachBottom.value = true
+    } else {
+      isReachBottom.value = false
+    }
   } catch (error) {
     console.log('获取首页博客数据失败:', error)
   }
@@ -71,14 +80,15 @@ const onScroll = (e) => {
   let scrollTop = e.target.scrollTop
   let offsetHeight = e.target.offsetHeight
   let scrollHeight = e.target.scrollHeight
-  if (scrollTop + offsetHeight > scrollHeight && !isReachBottom.value) {
+  if (
+    scrollTop + offsetHeight + 10 >= scrollHeight &&
+    !isReachBottom.value &&
+    !noMore.value
+  ) {
     isReachBottom.value = true
-
     // 再次查询下一页数据
     current.value++
     queryHotBlogsScroll()
-  } else {
-    isReachBottom.value = false
   }
 }
 const toShopList = (id, name) => {
@@ -90,6 +100,14 @@ const toShopList = (id, name) => {
 const toBlogDetail = (b) => {
   router.push(`/blogDetail/${b.id}`)
 }
+// 图片路径统一处理：数据库里存的是 /imgs/... 站内路径，需要拼 /src/assets 前缀
+const fileUrl = (p, fallback) => {
+  if (!p) return fallback
+  return p.startsWith('http') ? p : '/src/assets' + p
+}
+const coverUrl = (b) => fileUrl(b.img, '/src/assets/imgs/blogs/blog1.jpg')
+const avatarUrl = (icon) =>
+  fileUrl(icon, '/src/assets/imgs/icons/default-icon.png')
 // 跳转到个人主页
 const toInfo = () => {
   router.push('/InfoHtml')
@@ -124,20 +142,17 @@ const toInfo = () => {
     </div>
   </div>
   <div class="blog-list" @scroll="onScroll">
-    <div class="blog-box" v-for="b in blogs" :key="b.id">
-      <div class="blog-img" @click="toBlogDetail(b)">
-        <img :src="'src/assets' + b.img" alt="" />
+    <div class="blog-box" v-for="b in blogs" :key="b.id" @click="toBlogDetail(b)">
+      <div class="blog-img">
+        <img :src="coverUrl(b)" alt="笔记封面" />
       </div>
       <div class="blog-title">{{ b.title }}</div>
       <div class="blog-foot">
         <div class="blog-user-icon">
-          <img
-            :src="b.icon || 'src/assets/imgs/icons/default-icon.png'"
-            alt=""
-          />
+          <img :src="avatarUrl(b.icon)" alt="" />
         </div>
         <div class="blog-user-name">{{ b.name }}</div>
-        <div class="blog-liked" @click="addLike(b)">
+        <div class="blog-liked" @click.stop="addLike(b)">
           <svg
             t="1646634642977"
             class="icon"

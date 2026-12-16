@@ -345,7 +345,12 @@ const go = (index) => {
         <div style="width: 80%">
           <div class="name">{{ shop.name }}</div>
           <div>
-            <el-rate v-model="shop.score" disabled></el-rate>
+            <el-rate
+              :model-value="shop.score / 10"
+              disabled
+              :max="5"
+              allow-half
+            ></el-rate>
           </div>
           <div class="shop-avg">￥{{ shop.avgPrice }}/人</div>
         </div>
@@ -372,7 +377,16 @@ const go = (index) => {
         </div>
         <div class="zan-list">
           <div class="user-icon-mini" v-for="u in likes" :key="u.id">
-            <img :src="u.icon || '/imgs/icons/default-icon.png'" alt="" />
+            <img
+              :src="
+                u.icon
+                  ? u.icon.startsWith('http')
+                    ? u.icon
+                    : '/src/assets' + u.icon
+                  : '/src/assets/imgs/icons/default-icon.png'
+              "
+              alt=""
+            />
           </div>
           <div style="margin-left: 10px; text-align: center; line-height: 24px">
             {{ blog.liked }}人点赞

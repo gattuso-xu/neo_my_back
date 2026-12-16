@@ -26,3 +26,8 @@ export const getUser = (id) => request.get(id ? `/user/${id}` : '/user/me')
 export const getUserBlog = () => request.get('/blog/of/me')
 // 用户：获取用户详情
 export const getUserInfo = (id) => request.get(`/user/info/${id}`)
+
+// 用户：签到
+export const userSign = () => request.post('/user/sign')
+// 用户：查询连续签到天数
+export const userSignCount = () => request.get('/user/sign/count')

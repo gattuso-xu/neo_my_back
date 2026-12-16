@@ -49,6 +49,11 @@ const router = createRouter({
     {
       path: '/shopDetail/:id?',
       component: () => import('@/views/shop/ShopDetail.vue')
+    },
+    {
+      // 兜底：任何未匹配的地址都回到首页，避免白屏
+      path: '/:pathMatch(.*)*',
+      redirect: '/index'
     }
   ]
 })

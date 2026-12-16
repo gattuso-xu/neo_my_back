@@ -353,10 +353,10 @@ onMounted(() => {
       <div class="shop-title">{{ shop.name }}</div>
       <div class="shop-rate">
         <el-rate
-          v-model="shop.score"
+          :model-value="shop.score / 10"
           disabled
           :max="5"
-          :value="shop.score / 10"
+          allow-half
           text-color="#F63"
           show-score
         />

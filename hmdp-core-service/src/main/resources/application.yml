@@ -1,5 +1,7 @@
 server:
   port: 8085
+  # 只监听本机，避免同一网络内其他人访问
+  address: 127.0.0.1
 spring:
   application:
     name: hmdp-plus
@@ -13,7 +15,7 @@ spring:
     redis:
       database: 0
       host: 127.0.0.1
-      port: 6379
+      port: 6380
   mvc:
     pathmatch:
       matching-strategy: ant_path_matcher

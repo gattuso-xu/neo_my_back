@@ -95,4 +95,36 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
                 .collect(Collectors.toList());
         return Result.ok(users);
     }
+
+    @Override
+    public Result queryFollows(Long id) {
+        // 1.查询该用户关注了谁 select follow_user_id from tb_follow where user_id = ?
+        List<Long> ids = query().eq("user_id", id).list()
+                .stream().map(Follow::getFollowUserId).collect(Collectors.toList());
+        if (ids.isEmpty()) {
+            return Result.ok(Collections.emptyList());
+        }
+        // 2.查询用户信息
+        List<UserDTO> users = userService.listByIds(ids)
+                .stream()
+                .map(user -> BeanUtil.copyProperties(user, UserDTO.class))
+                .collect(Collectors.toList());
+        return Result.ok(users);
+    }
+
+    @Override
+    public Result queryFans(Long id) {
+        // 1.查询谁关注了该用户 select user_id from tb_follow where follow_user_id = ?
+        List<Long> ids = query().eq("follow_user_id", id).list()
+                .stream().map(Follow::getUserId).collect(Collectors.toList());
+        if (ids.isEmpty()) {
+            return Result.ok(Collections.emptyList());
+        }
+        // 2.查询用户信息
+        List<UserDTO> users = userService.listByIds(ids)
+                .stream()
+                .map(user -> BeanUtil.copyProperties(user, UserDTO.class))
+                .collect(Collectors.toList());
+        return Result.ok(users);
+    }
 }

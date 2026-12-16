@@ -17,6 +17,17 @@
     font-size: 16px;
     color: #333;
 }
+.header .left {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 30px;
+    height: 100%;
+    cursor: pointer;
+}
+.header .left .el-icon {
+    font-size: 22px;
+}
 .header .title {
     font-size: 18px;
     font-weight: bold;
